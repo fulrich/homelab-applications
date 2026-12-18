@@ -1,0 +1,23 @@
+name: homepage
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.7.0@sha256:19c5c09184458a41b7b5915e71463a39f36cd33540f41bdbed008791b8182d5f
+    user: "${HOMEPAGE_UID:?}:${HOMEPAGE_GID:?}"
+    # Keep the network widget on the host interfaces and let the host firewall control access.
+    network_mode: host
+    environment:
+      PORT: "${HOMEPAGE_PORT:?}"
+      HOMEPAGE_ALLOWED_HOSTS: "${HOMEPAGE_ALLOWED_HOSTS:?}"
+      LOG_TARGETS: stdout
+    volumes:
+      - type: bind
+        source: "${HOMEPAGE_CONFIG_DIR:?}"
+        target: /app/config
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /app/.next/cache:uid=${HOMEPAGE_UID:?},gid=${HOMEPAGE_GID:?},mode=0750
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
